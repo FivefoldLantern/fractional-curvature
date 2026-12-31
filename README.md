@@ -13,7 +13,8 @@ The proof keeps the contribution of the first increment to every partial sum. Th
 | Lemmas 2.1 and 3.1 | The text proves the interval identity and the shape of the covariance sequence. Lean groups the intervals by left endpoint in `rest_gram` and `rest_eq`, then proves `shape` for the actual powers. |
 | Theorem 1.1, inequality (2) | `two_sided` proves the two inequalities for the infimum over nonzero real vectors in every dimension. `positive_definite` proves positivity of the denominator. |
 | Conjecture 5.7 | `cutoff_limit` proves that the complex cutoff infima converge to this positive real infimum. Index n uses the first n + 1 positive modes. |
-| Decay as γ approaches 2, Proposition 4.1 on signed modes, and the generator interpretation | Analytic proofs in the manuscript. These are outside the formalization. |
+| Theorem 1.1, decay as γ approaches 2 | The accompanying Lean extension `linear_decay` bounds the limiting curvature between log(2) · (2 − γ) and 8 log(2) · (2 − γ) throughout 1 < γ < 2. |
+| Proposition 4.1 on signed modes and the generator interpretation | Analytic proofs in the manuscript. These are outside the formalization. |
 | Examples in Sections 3 and 5 | Reproduced by the optional numerical checks below. The proofs do not use numerical estimates. |
 
 ## Check the proof
@@ -28,7 +29,7 @@ lake env lean Curvature.lean
 lake env leanchecker -v Curvature
 ```
 
-The cache step is optional. The last two commands should print six axiom reports and `replaying Curvature`, respectively. Each report lists only `propext`, `Classical.choice` and `Quot.sound`. The replay checks the declarations in this module against their imported environment.
+The cache step is optional. The last two commands should print seven axiom reports and `replaying Curvature`, respectively. Each report lists only `propext`, `Classical.choice` and `Quot.sound`. The replay checks the declarations in this module against their imported environment. The PDF records the scope at the time of writing, before the formal proof of linear decay was added.
 
 ## Reproduce the numerical checks
 

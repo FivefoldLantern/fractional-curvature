@@ -629,6 +629,43 @@ theorem cutoff_limit (p : ℝ) (h : 1 < p) (u : p < 2) :
     | succ n =>
       exact le_trans (ha (Set.mem_range_self n)) (csInf_le ⟨_,low _⟩ (embed hx))
 
+/-- Explicit comparison constants for the order assertion of Theorem 1.1.
+Both bounds hold throughout the open interval, not just near the endpoint. -/
+theorem linear_decay (p : ℝ) (hp : 1 < p) (hu : p < 2) :
+    0 < Real.log 2 ∧
+    Real.log 2 * (2-p) ≤ curvature p ∧
+    curvature p ≤ (8 * Real.log 2) * (2-p) := by
+  have hlog := Real.log_pos (show (1:ℝ) < 2 by norm_num)
+  let g := fun s : ℝ => (2:ℝ)^s
+  let h := fun s : ℝ => Real.log 2 * (2:ℝ)^s
+  have der (s : ℝ) : HasDerivAt g (h s) s := by
+    have a := HasDerivAt.const_rpow (a := 2) (by norm_num) (hasDerivAt_id' s)
+    rw [mul_one] at a
+    exact a
+  obtain ⟨t,ht,e⟩ := exists_hasDerivAt_eq_slope g h (show p-1 < 1 by linarith)
+    (fun s _ => (der s).continuousAt.continuousWithinAt) (fun s _ => der s)
+  have pos : 0 < 2-p := sub_pos.mpr hu
+  have lo := Real.rpow_le_rpow_of_exponent_le (x := (2:ℝ)) (by norm_num)
+    (show (0:ℝ) ≤ t from le_trans (by linarith) ht.1.le)
+  have hi := Real.rpow_le_rpow_of_exponent_le (x := (2:ℝ)) (by norm_num) ht.2.le
+  rw [Real.rpow_zero] at lo
+  rw [Real.rpow_one] at hi
+  have val : h t * (2-p) = gap p := by
+    dsimp [g] at e
+    rw [Real.rpow_one, show 1-(p-1) = 2-p by ring] at e
+    exact (eq_div_iff pos.ne').mp e
+  obtain ⟨gpos,hlo,hhi⟩ := two_sided p hp hu
+  refine ⟨hlog, le_trans ?_ hlo, le_trans (le_trans hhi (min_le_right _ _)) ?_⟩
+  · rw [← val]
+    exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_right hlog.le lo) pos.le
+  · have bp := Real.rpow_le_rpow_of_exponent_le (x := (2:ℝ)) (by norm_num) hu.le
+    rw [Real.rpow_two] at bp
+    refine le_trans (mul_le_mul_of_nonneg_right bp gpos.le) ?_
+    rw [← val]
+    have hh : h t ≤ Real.log 2 * 2 := mul_le_mul_of_nonneg_left hi hlog.le
+    linarith only [mul_le_mul_of_nonneg_right hh pos.le]
+
+#print axioms FractionalCurvature.linear_decay
 #print axioms FractionalCurvature.uniform_lower_bound
 #print axioms FractionalCurvature.positive_definite
 #print axioms FractionalCurvature.two_sided
