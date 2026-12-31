@@ -1,0 +1,235 @@
+% Compile with pdfLaTeX twice. The diagram is drawn directly from its coordinates.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,tikz}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A uniform curvature bound for the fractional Laplacian on the circle},
+ pdfsubject={Preprint. Positive modes formalized in Lean 4. Human review pending.},
+ pdfauthor={},pdfcreator={},pdfproducer={},
+ pdfkeywords={fractional Laplacian, curvature, fractional Brownian motion, Schur product}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\kg}{\kappa_+(\gamma)}
+\newcommand{\cg}{c_\gamma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\definecolor{sea}{RGB}{0,99,95}
+\definecolor{deep}{RGB}{27,54,83}
+\setlength{\textwidth}{370pt}
+\setlength{\oddsidemargin}{49pt}
+\setlength{\evensidemargin}{49pt}
+\setlength{\textheight}{574pt}
+\raggedbottom
+
+\title[Curvature of the fractional Laplacian on the circle]{A uniform curvature bound for the fractional Laplacian on the circle}
+\author{Anonymous}
+\date{31 December 2026}
+\keywords{Fractional Laplacian, Bakry--\'Emery curvature, fractional Brownian motion, Schur product}
+\thanks{AI-generated preprint. Human mathematical review and peer review are pending.}
+\begin{document}
+\begin{abstract}
+For the fractional Laplacian of order $1<\gamma<2$ on the circle, we prove that the curvature on positive Fourier modes lies between $2-2^{\gamma-1}$ and $2^\gamma(2-2^{\gamma-1})$. This answers Conjecture~5.7 of Fontes and gives the order of decay at the upper endpoint. We decompose the increment covariance into interval contributions. The first singleton alone gives a uniform bound after summation and a Schur product. A separate Fourier argument gives a positive bound on arbitrary modes in every torus dimension.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+On $\T=\R/(2\pi\Z)$, write $L_\gamma e^{inx}=-|n|^\gamma e^{inx}$. For the first $N$ positive frequencies define
+\begin{equation}\label{eq:R}
+ R_{nm}=\tfrac12(n^\gamma+m^\gamma-|n-m|^\gamma),\qquad 1\le n,m\le N .
+\end{equation}
+Let $\circ$ denote entrywise multiplication and $R^{\circ 2}=R\circ R$.
+The positive-mode curvature in \cite[Theorem 5.1 and Remark 5.2]{F} is
+\[
+ \kappa_N(\gamma)=\inf_{0\ne v\in\C^N}\frac{v^*R^{\circ2}v}{v^*Rv},
+ \qquad \kg=\lim_{N\to\infty}\kappa_N(\gamma).
+\]
+Padding by zero shows that $\kappa_{N+1}(\gamma)\le\kappa_N(\gamma)$. The question is whether their limit can be zero for an order strictly between one and two.
+
+\begin{theorem}\label{thm:main}
+For $1<\gamma<2$, put $\cg=2-2^{\gamma-1}$. Then
+\begin{equation}\label{eq:answer}
+ 0<\cg\le\kg\le\min\{1,\,2^\gamma\cg\}.
+\end{equation}
+In particular, $\kg$ has order $2-\gamma$ as $\gamma\uparrow 2$.
+\end{theorem}
+
+This proves \cite[Conjecture 5.7]{F}. We retain a single term of the covariance before taking its entrywise square. This avoids assumptions about the signs of a minimizing vector. The exact value of $\kg$ for general $\gamma$ remains undetermined here.
+
+\newpage
+\section{A lower bound from one interval}
+
+For real symmetric matrices let $\succeq$ denote the order of quadratic forms, and write $J=\one\one^*$ for the all-ones matrix. If $R\succeq cJ$ with $c\ge0$, the Schur product theorem gives
+\begin{equation}\label{eq:schur}
+ R^{\circ 2}-cR=R\circ(R-cJ)\succeq0.
+\end{equation}
+Indeed, entrywise multiplication of two rank-one positive matrices yields another such matrix or zero. Summing gives the general assertion.
+
+\begin{lemma}\label{lem:interval}
+Suppose $r(0),r(1),\ldots$ is nonnegative and nonincreasing and
+$r(k)-2r(k+1)+r(k+2)\ge0$ for $k\ge0$. Put
+\[
+ T_{ij}=r(|i-j|),\qquad L_{ni}=\one_{\{i\le n\}},\qquad 1\le i,j,n\le N .
+\]
+Then $LTL^*\succeq (r(0)-r(1))J$. If all three conditions hold strictly, $LTL^*$ is positive definite.
+\end{lemma}
+\begin{proof}
+For $1\le a\le b\le N$ let $u_{ab}$ be the indicator vector of $[a,b]$.
+Set $d=b-a$, $s=\one_{\{a>1\}}$, $t=\one_{\{b<N\}}$ and
+\[
+ w_{ab}=r(d)-(s+t)r(d+1)+st\,r(d+2).
+\]
+These weights are nonnegative. The three possibilities are a value, a first difference and a second difference. For $i\le j$, summing first in $a$ and then in $b$ gives
+\[
+ \sum_{a=1}^i\sum_{b=j}^N w_{ab}
+ =\sum_{b=j}^N\big(r(b-i)-\one_{\{b<N\}}r(b+1-i)\big)=r(j-i).
+\]
+Consequently $T=\sum_{a\le b}w_{ab}u_{ab}u_{ab}^*$. The singleton $[1,1]$ has weight $r(0)-r(1)$ for $N\ge2$ and $r(0)$ for $N=1$. Since $Lu_{11}=\one$, keeping only that term gives the bound. Strictness follows from the positive weights of all singletons and invertibility of $L$.
+\end{proof}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=0.59cm,y=0.60cm,font=\small]
+\node[anchor=east,deep] at (-1,0.95) {interval};
+\node[deep] at (2,0.95) {$u_{ab}$};
+\node[deep] at (10.5,0.95) {$Lu_{ab}$};
+\foreach \y/\lab/\col in {0/{[1,1]}/sea,-1.15/{[2,4]}/deep} {
+ \node[anchor=east,\col] at (-1,\y) {$\lab$};
+ \draw[->,\col,thick] (5.05,\y)--node[above,font=\scriptsize]{$L$}(7.4,\y);
+ \foreach \i in {0,...,4}{
+   \draw[\col!27] (\i-0.42,\y-0.42) rectangle (\i+0.42,\y+0.42);
+   \draw[\col!27] (\i+8.08,\y-0.42) rectangle (\i+8.92,\y+0.42);
+ }}
+\foreach \i/\u/\v in {0/1/1,1/0/1,2/0/1,3/0/1,4/0/1}{
+ \node[sea] at (\i,0) {\u};
+ \fill[sea!12] (\i+8.10,-.4) rectangle (\i+8.90,.4);
+ \node[sea] at (\i+8.5,0) {\bfseries\v};}
+\foreach \i/\u/\v in {0/0/0,1/1/1,2/1/2,3/1/3,4/0/3}{
+ \node[deep] at (\i,-1.15) {\u};
+ \node[deep] at (\i+8.5,-1.15) {\v};}
+\end{tikzpicture}
+\caption{Two terms for $N=5$. The first increment contributes equally to every partial sum. Its outer product is $J$.}
+\label{fig:interval}
+\end{figure}
+
+\newpage
+\section{The power kernel}
+
+For $f(x)=x^\gamma$ on $[0,\infty)$ let
+\[
+  r(0)=1,\qquad r(k)=\tfrac12\big(f(k+1)-2f(k)+f(k-1)\big)\quad(k\ge1).
+\]
+This is the covariance sequence of fractional Gaussian noise with Hurst parameter $\gamma/2$. The next fact is known \cite[Corollary 1, (11)--(12)]{MRS}. We give a direct verification to match the formal proof.
+
+\begin{lemma}\label{lem:shape}
+For $1<\gamma<2$ the sequence $r$ satisfies all the strict inequalities in Lemma~\ref{lem:interval}.
+\end{lemma}
+\begin{proof}
+Write $\Delta f(x)=f(x+1)-f(x)$. For $k\ge1$ the numbers $2r(k)$, $2\Delta r(k)$ and $2\Delta^2r(k)$ are the differences of orders $2,3,4$ of $f$ at $k-1$. Each $\Delta^j f(x)$ equals $f^{(j)}(\xi)$ for some $x<\xi<x+j$. Indeed the mean value theorem applied to $\Delta^{j-1}f$ gives $\Delta^{j-1} f'$ at an interior point. Iteration proves the claim, even for $x=0$ since all subsequent arguments are positive. The three derivatives have signs $+,-,+$.
+
+At the boundary, $r(0)-r(1)=2-2^{\gamma-1}>0$ and
+\[
+  2\big(r(0)-2r(1)+r(2)\big)=7+3^\gamma-4\cdot 2^\gamma>0.
+\]
+For the last inequality, $4\cdot2^s-3^s$ is increasing for $s\le 2$ and equals $7$ at $2$. Its derivative is positive since $(3/2)^s\le9/4$ and $3^9<2^{16}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Extend \eqref{eq:R} to include a zero row and column indexed by $0$. Direct subtraction gives
+\[
+ R_{ij}-R_{i-1,j}-R_{i,j-1}+R_{i-1,j-1}=r(|i-j|).
+\]
+Summing in $i,j$ yields $R=LTL^*$ on the positive indices. Lemmas~\ref{lem:interval} and~\ref{lem:shape} show that $R$ is positive definite and $R\succeq\cg J$. Equation~\eqref{eq:schur} proves the lower bound for every $N$.
+
+The first mode gives an upper bound of $1$. On the first two modes let $b=2^{\gamma-1}$. Then
+\[
+ R=\begin{pmatrix}1&b\\ b&2b\end{pmatrix},\qquad
+ v=\begin{pmatrix}-2b\\1\end{pmatrix},\qquad
+ \frac{v^*R^{\circ2}v}{v^*Rv}=\frac{4b^2(2-b)}{2b}=2^\gamma\cg.
+\]
+Finally $\cg/(2-\gamma)\to 2\log 2$ by differentiation, proving the order assertion.
+\end{proof}
+
+As a check on the scale of the estimate, at $\gamma=1.99$ the theorem gives
+$0.01381<\kg<0.05488$. A numerical calculation gives
+$\kappa_{300}(1.99)\approx0.04602$. The lower bound holds even if the
+minimizing vector moves to higher frequencies as $N$ grows.
+
+\newpage
+\section{A bound allowing both signs}
+
+The positive-frequency subspace alone cannot imply a lower bound on the whole space. We give a separate argument using the stable jump kernel, with the normalization fixed by one mode. For the corresponding periodized kernel see \cite[Theorem 1.5, arXiv version]{RS}.
+
+\begin{proposition}\label{prop:all}
+Let $d\ge1$, $0<\gamma<2$ and $S\subset\Z^d\setminus\{0\}$ be finite. Put
+\[
+ K_{nm}=\tfrac12\big(|n|^\gamma+|m|^\gamma-|n-m|^\gamma\big),\quad
+ A=\int_{\R^d}\frac{1-\cos x_1}{|x|^{d+\gamma}}\,dx
+\]
+using the Euclidean norm. For $a=(2\pi)^d/(2A(\pi\sqrt d)^{d+\gamma})$,
+\[
+ K\succeq a(I+J),\qquad K^{\circ2}\succeq aK .
+\]
+\end{proposition}
+\begin{proof}
+The numerator in $A$ is $O(|x|^2)$ at zero and bounded at infinity, so $0<A<\infty$. Rotation and scaling show that replacing $x_1$ by $n\cdot x$ gives $A|n|^\gamma$. Expanding the product and using symmetry gives
+\[
+ v^*Kv=\frac{1}{2A}\int_{\R^d}
+ \left|\sum_{n\in S}v_n(e^{in\cdot x}-1)\right|^2\frac{dx}{|x|^{d+\gamma}}.
+\]
+Each product of two increments is absolutely integrable against this weight. On $[-\pi,\pi]^d$, the weight is at least $(\pi\sqrt d)^{-d-\gamma}$. Orthogonality on this cube gives a contribution of at least
+\[
+ a\left(\sum_{n\in S}|v_n|^2+\left|\sum_{n\in S}v_n\right|^2\right).
+\]
+The second term is the energy of the constant coefficient. This proves the first inequality. The second follows from \eqref{eq:schur}.
+\end{proof}
+
+\subsection*{Interpretation on trigonometric polynomials}
+For $L=L_\gamma$ on $\T^d$ define $\Gamma(f,g)=\tfrac12(L(\bar f g)-\overline{Lf}g-\bar f Lg)$ and $\Gamma_2(f,g)=\tfrac12(L\Gamma(f,g)-\Gamma(Lf,g)-\Gamma(f,Lg))$.
+Evaluation on $e^{in\cdot x},e^{im\cdot x}$ gives $K_{nm}e^{i(m-n)\cdot x}$ and $K_{nm}^2e^{i(m-n)\cdot x}$, respectively. Absorb the phases into the coefficients to obtain $\Gamma_2(f,f)\ge a\Gamma(f,f)$ pointwise. The zero mode contributes a zero row and column. This uses the Fourier criterion of \cite[\S5]{JZ}, also given in \cite[Theorem 4.1]{F}. For the Cauchy order on the circle, \cite[Proposition 5.5]{JZ} already gives the stronger constant $1$. We make no claim about drift terms.
+
+\newpage
+\section{Verification and scope}
+
+\subsection*{Formal statements}
+The file \texttt{formal/Curvature.lean} uses Lean 4.33.0 and a pinned revision of mathlib. In the namespace \texttt{FractionalCurvature}, the variable $p$ denotes $\gamma$. The matrix \texttt{modes} uses the positive frequency $i+1$ for a zero-based index $i$. The following declarations give the main points of correspondence.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Declaration & Mathematical content\\
+\midrule
+\texttt{shape} & Strict increment inequalities\\
+\texttt{subtract\_constant} & A Gram representation of $R-\cg J$\\
+\texttt{schur\_bound} & A Gram representation of $R^{\circ2}-\cg R$\\
+\texttt{positive\_definite} & Positive real denominator for $v\ne0$\\
+\texttt{two\_sided} & Both bounds in \eqref{eq:answer} for the real infimum\\
+\texttt{cutoff\_limit} & Complex cutoff limit and its strict positivity\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The code groups interval terms by their left endpoints. For strict positivity it also uses a shift argument. A vector of zero energy has coefficient sum zero by the bound $R\succeq\cg J$. Shifting all indices down by one preserves its energy, since the change in each matrix entry is a sum of a row term and a column term. Deleting the zero mode and iterating forces every coefficient to vanish.
+
+The code identifies the infimum over all finite real vectors with the limit over complex cutoffs using real and imaginary parts and zero padding. It uses the real part of the Hermitian form, which equals the form itself for these real symmetric kernels. The endpoint asymptotic, the Fourier interpretation and Proposition~\ref{prop:all} are proved in the text only.
+
+\subsection*{Numerical checks and authorship}
+The accompanying \texttt{verify.py} tests the covariance identities and the two bounds up to $N=300$. For example, $\kappa_{300}(1.5)\approx0.89931$ and $\kappa_{300}(1.8)\approx0.59355$. No numerical estimate enters the proof. AI tools generated the proof, manuscript, diagram and verification code. The manuscript has not undergone human mathematical review or peer review.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{F} R. Fontes, \emph{Bakry-Emery curvature of the fractional Laplacian via fractional Brownian covariance}, preprint (2026), \href{https://arxiv.org/pdf/2602.19192v2}{arXiv:2602.19192v2}.
+\bibitem{JZ} M. Junge and Q. Zeng, \emph{Noncommutative martingale deviation and Poincar\'e type inequalities with applications}, Probab. Theory Related Fields \textbf{161} (2015), 449--507. \doi{10.1007/s00440-014-0552-1}.
+\bibitem{MRS} Y. Mishura, K. Ralchenko and R. L. Schilling, \emph{Analytical and computational problems related to fractional Gaussian noise}, Fractal Fract. \textbf{6} (2022), no. 11, 620. \doi{10.3390/fractalfract6110620}.
+\bibitem{RS} L. Roncal and P. R. Stinga, \emph{Fractional Laplacian on the torus}, Commun. Contemp. Math. \textbf{18} (2016), no. 3, 1550033. \doi{10.1142/S0219199715500339}. \href{https://arxiv.org/abs/1209.6104}{arXiv:1209.6104}.
+\end{thebibliography}
+\end{document}

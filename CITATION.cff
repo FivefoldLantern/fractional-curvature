@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: Please cite the preprint. Include the commit when referring to proof files or programs.
+title: A uniform curvature bound for the fractional Laplacian on the circle
+type: software
+authors:
+- name: Anonymous
+repository-code: https://github.com/FivefoldLantern/fractional-curvature
+url: https://fivefoldlantern.github.io/papers/fractional-curvature/
+abstract: For orders strictly between one and two, we prove that the curvature of the fractional
+  Laplacian on positive Fourier modes stays positive as the number of modes grows. The optimal
+  value decays linearly as the order approaches two. We also give a positive bound for arbitrary
+  Fourier modes on a torus of any dimension.
+keywords:
+- fractional Laplacian
+- Bakry–Émery curvature
+- fractional Brownian motion
+- Schur product
+- Lean 4
+preferred-citation:
+  type: unpublished
+  title: A uniform curvature bound for the fractional Laplacian on the circle
+  authors:
+  - name: Anonymous
+  year: 2026
+  url: https://fivefoldlantern.github.io/papers/fractional-curvature/
+  notes: AI-generated preprint. Human review pending.
