@@ -1,6 +1,6 @@
 # A uniform curvature bound for the fractional Laplacian on the circle
 
-[Five-page paper](paper/fractional-curvature.pdf) · [LaTeX](paper/fractional-curvature.tex) · [Lean proof](formal/Curvature.lean) · [Numerical checks](verify.py) · [BibTeX](citation.bib)
+[Five-page paper](paper/fractional-curvature.pdf) · [LaTeX](paper/fractional-curvature.tex) · [Main proof](formal/Curvature.lean) · [Additional proofs](formal/Signed/) · [Numerical checks](verify.py) · [BibTeX](citation.bib)
 
 For an order γ strictly between 1 and 2, can the curvature on the first N positive Fourier modes tend to zero as N grows? [Fontes, Conjecture 5.7](https://arxiv.org/pdf/2602.19192v2#page=9) asks for a positive limit. Our lower bound is **2 − 2^(γ−1)**, independent of N. The upper bound is the smaller of 1 and 2^γ times this lower bound.
 
@@ -10,12 +10,25 @@ The proof keeps the contribution of the first increment to every partial sum. Th
 
 | Statement in the paper | What can be checked |
 | --- | --- |
-| Lemmas 2.1 and 3.1 | The text proves the interval identity and the shape of the covariance sequence. Lean groups the intervals by left endpoint in `rest_gram` and `rest_eq`, then proves `shape` for the actual powers. |
-| Theorem 1.1, inequality (2) | `two_sided` proves the two inequalities for the infimum over nonzero real vectors in every dimension. `positive_definite` proves positivity of the denominator. |
+| Lemmas 2.1 and 3.1 | [Intervals](formal/Signed/Intervals.lean) proves the telescoping identity, the lower bound and strict positivity. [Complements](formal/Signed/Complements.lean) treats the triangular matrix and Schur step. [Differences](formal/Signed/Differences.lean) proves the mean value argument. `shape` proves the signs for the actual powers. |
+| Theorem 1.1, inequality (2) | `two_sided` proves both bounds for the infimum over nonzero real vectors in every dimension. `positive_definite` proves positivity of the denominator. |
 | Conjecture 5.7 | `cutoff_limit` proves that the complex cutoff infima converge to this positive real infimum. Index n uses the first n + 1 positive modes. |
-| Theorem 1.1, decay as γ approaches 2 | The accompanying Lean extension `linear_decay` bounds the limiting curvature between log(2) · (2 − γ) and 8 log(2) · (2 − γ) throughout 1 < γ < 2. |
-| Proposition 4.1 on signed modes and the generator interpretation | Analytic proofs in the manuscript. These are outside the formalization. |
-| Examples in Sections 3 and 5 | Reproduced by the optional numerical checks below. The proofs do not use numerical estimates. |
+| Theorem 1.1, decay as γ approaches 2 | `linear_decay` gives uniform linear bounds. [Endpoint](formal/Signed/Endpoint.lean) proves monotonicity in the cutoff, the limit of the gap divided by 2 − γ and the two strict bounds at γ = 1.99. |
+| Proposition 4.1 | [Integral](formal/Signed/Integral.lean) proves absolute integrability and the integral identity. [Stable](formal/Signed/Stable.lean) gives the cube estimate. [Schur](formal/Signed/Schur.lean) proves both inequalities in `proposition_4_1` for every finite set of nonzero lattice frequencies. |
+| Trigonometric polynomials | [Polynomial](formal/Signed/Polynomial.lean) derives the two Fourier multipliers and proves the pointwise inequality. [Torus](formal/Signed/Torus.lean) proves periodicity. [Cauchy](formal/Signed/Cauchy.lean) proves the constant 1 on the circle at order 1. |
+| Examples in Sections 3 and 5 | [Examples](formal/Signed/Examples.lean) gives exact lower and upper bounds for all three complex cutoff infima at N = 300. |
+
+### The finite examples
+
+Each interval includes its left endpoint and excludes its right endpoint.
+
+| γ | Lower bound | Upper bound | Lean declaration |
+| --- | ---: | ---: | --- |
+| 1.5 | 0.899305 | 0.899315 | `cutoff_150` |
+| 1.8 | 0.593545 | 0.593555 | `cutoff_180` |
+| 1.99 | 0.046015 | 0.046025 | `cutoff_199` |
+
+The `Data` modules store integer witnesses. The `Check` modules use kernel computation to check scaled powers, Gram factors and trial vectors. [Packing](formal/Signed/Packing.lean) proves that the base-2^192 arithmetic gives valid entrywise comparisons. [Comparison](formal/Signed/Comparison.lean) absorbs the rounding errors into a diagonal allowance for the lower bound and a margin on the trial vector for the upper bound. [Enclosure](formal/Signed/Enclosure.lean) transfers both bounds to the complex infimum. These checks are independent of the optional Python calculation.
 
 ## Check the proof
 
@@ -23,13 +36,17 @@ Use the included toolchain and lake manifest. The local checks used Lean 4.33.0 
 
 ```sh
 cd formal
-lake exe cache get Mathlib.Analysis.SpecialFunctions.Pow.Deriv Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.MeanValue Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Tactic.GCongr Mathlib.Tactic.FieldSimp Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Int.Interval
-lake build Curvature
+lake exe cache get Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Analysis.Calculus.Deriv.MeanValue Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.InnerProductSpace.Projection.Reflection Mathlib.Analysis.Matrix.Order Mathlib.Analysis.SpecialFunctions.ImproperIntegrals Mathlib.Analysis.SpecialFunctions.Integrals.Basic Mathlib.Analysis.SpecialFunctions.Pow.Deriv Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.Data.Int.Interval Mathlib.LinearAlgebra.Matrix.Block Mathlib.MeasureTheory.Constructions.HaarToSphere Mathlib.MeasureTheory.Integral.Pi Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace Mathlib.MeasureTheory.Measure.Haar.NormedSpace Mathlib.Tactic.FieldSimp Mathlib.Tactic.GCongr Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Tactic.Positivity Mathlib.Tactic.Ring
+lake build Curvature Signed
 lake env lean Curvature.lean
 lake env leanchecker -v Curvature
+for f in Signed/*.lean; do
+  name=${f##*/}
+  lake env leanchecker -v "Signed.${name%.lean}" || exit 1
+done
 ```
 
-The cache step is optional. The last two commands should print seven axiom reports and `replaying Curvature`, respectively. Each report lists only `propext`, `Classical.choice` and `Quot.sound`. The replay checks the declarations in this module against their imported environment. The PDF records the scope at the time of writing, before the formal proof of linear decay was added.
+The cache step is optional. The original file prints seven axiom reports. The additional proofs also use only the standard axioms `propext`, `Classical.choice` and `Quot.sound` or a subset. Each replay prints the module name and checks its declarations against the imported environment. The three 300-mode computations may take several minutes. The PDF describes the earlier scope of formal verification. These additional proofs were completed after the manuscript.
 
 ## Reproduce the numerical checks
 
